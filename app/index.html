@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reporte de Estados — Viktor Hernández</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #161a23;
+      --surface2: #1e2330;
+      --border: #2a3042;
+      --green: #00d68f;
+      --blue: #4d9fff;
+      --amber: #ffb347;
+      --red: #ff5c5c;
+      --text: #e8eaf0;
+      --text-dim: #7a8099;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+    header {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 32px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { height: 48px; width: auto; }
+    .header-info { display: flex; flex-direction: column; gap: 2px; }
+    .header-name { font-size: 1rem; font-weight: 700; }
+    .header-mat { font-size: 0.75rem; font-family: var(--mono); color: var(--green); }
+
+    .container { max-width: 960px; margin: 40px auto; padding: 0 24px; }
+
+    h1 { font-size: 2rem; font-weight: 800; color: var(--green); margin-bottom: 8px; }
+    .subtitle { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 32px; font-family: var(--mono); }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .card-label { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.12em; }
+    .card-value { font-size: 1.5rem; font-weight: 800; color: var(--green); font-family: var(--mono); }
+    .card-sub { font-size: 0.8rem; color: var(--text-dim); }
+
+    .section { margin-bottom: 28px; }
+    .section-title {
+      font-size: 0.8rem; font-weight: 700; color: var(--blue);
+      text-transform: uppercase; letter-spacing: 0.15em;
+      margin-bottom: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    thead tr { background: var(--surface2); }
+    th { padding: 10px 14px; text-align: left; color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+
+    .badge {
+      display: inline-block; padding: 2px 10px; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 700; font-family: var(--mono);
+    }
+    .badge-green { background: rgba(0,214,143,0.15); color: var(--green); }
+    .badge-blue  { background: rgba(77,159,255,0.15); color: var(--blue); }
+    .badge-amber { background: rgba(255,179,71,0.15); color: var(--amber); }
+    .badge-red   { background: rgba(255,92,92,0.15); color: var(--red); }
+
+    .raw-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 24px; font-family: var(--mono); font-size: 0.78rem;
+      color: var(--text-dim); line-height: 1.7; white-space: pre-wrap; overflow-x: auto;
+    }
+    .raw-box .hl { color: var(--green); }
+
+    .footer { text-align: center; padding: 32px 0; color: var(--text-dim); font-size: 0.8rem; font-family: var(--mono); }
+    .status-bar {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px;
+      font-family: var(--mono); font-size: 0.8rem; color: var(--text-dim);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.png" alt="Universidad Tecmilenio" class="logo"/>
+    <div class="header-info">
+      <span class="header-name">Viktor Raúl Hernández Vargas</span>
+      <span class="header-mat">Al03003728 — Procesamiento de Datos</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>Reporte de Estados de México</h1>
+    <p class="subtitle" id="gen-time">Cargando datos...</p>
+
+    <div class="status-bar">
+      <span class="dot"></span>
+      <span>Pipeline activo — datos procesados desde <strong>data.txt</strong> mediante AWS CodeBuild</span>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="section">
+      <div class="section-title">Estados calidos (≥ 28°C)</div>
+      <table id="tbl-calidos"><thead><tr><th>Estado</th><th>Temperatura</th><th>Humedad</th><th>Costo Total</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Alta humedad (≥ 70%)</div>
+      <table id="tbl-humidos"><thead><tr><th>Estado</th><th>Humedad</th><th>Temperatura</th><th>Días Promedio</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Top 5 más económicos</div>
+      <table id="tbl-econ"><thead><tr><th>#</th><th>Estado</th><th>Alojamiento</th><th>Transporte</th><th>Total</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Top 5 más caros</div>
+      <table id="tbl-caros"><thead><tr><th>#</th><th>Estado</th><th>Alojamiento</th><th>Transporte</th><th>Total</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Estados cercanos a CDMX (≤ 5 horas)</div>
+      <table id="tbl-cercanos"><thead><tr><th>Estado</th><th>Traslado</th><th>Días Promedio</th><th>Costo Total</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Reporte completo (resultado.txt)</div>
+      <div class="raw-box" id="raw-result">Cargando...</div>
+    </div>
+  </div>
+
+  <div class="footer">estados-viktor-2026 · AWS S3 Static Website · Viktor Raúl Hernández Vargas</div>
+
+  <script>
+    async function loadData() {
+      try {
+        const [dataRes, resultRes] = await Promise.all([
+          fetch('data.txt'), fetch('resultado.txt')
+        ]);
+        const dataText   = await dataRes.text();
+        const resultText = await resultRes.text();
+
+        const lines = dataText.trim().split('\n');
+        const headers = lines[0].split(',');
+        const estados = lines.slice(1).map(l => {
+          const v = l.split(',');
+          return {
+            Estado:            v[0],
+            Temperatura:       parseFloat(v[1]),
+            Humedad:           parseFloat(v[2]),
+            Costo_Alojamiento: parseFloat(v[3]),
+            Costo_Transporte:  parseFloat(v[4]),
+            Dias_Promedio:     parseFloat(v[5]),
+            Tiempo_Traslado:   parseFloat(v[6]),
+            Costo_Total:       parseFloat(v[3]) + parseFloat(v[4])
+          };
+        });
+
+        const avgTemp  = (estados.reduce((s,e) => s+e.Temperatura,0)/estados.length).toFixed(1);
+        const avgCosto = Math.round(estados.reduce((s,e) => s+e.Costo_Total,0)/estados.length);
+        const maxTemp  = estados.reduce((a,b) => a.Temperatura>b.Temperatura?a:b);
+        const minCosto = estados.reduce((a,b) => a.Costo_Total<b.Costo_Total?a:b);
+
+        document.getElementById('gen-time').textContent =
+          `Procesados ${estados.length} estados · ${new Date().toLocaleString('es-MX')}`;
+
+        document.getElementById('cards').innerHTML = `
+          <div class="card"><div class="card-label">Total estados</div><div class="card-value">${estados.length}</div><div class="card-sub">registros en data.txt</div></div>
+          <div class="card"><div class="card-label">Temp. promedio</div><div class="card-value">${avgTemp}°</div><div class="card-sub">grados Celsius</div></div>
+          <div class="card"><div class="card-label">Costo promedio</div><div class="card-value">$${avgCosto.toLocaleString()}</div><div class="card-sub">MXN por viaje</div></div>
+          <div class="card"><div class="card-label">Más calido</div><div class="card-value" style="font-size:1rem">${maxTemp.Estado}</div><div class="card-sub">${maxTemp.Temperatura}°C</div></div>
+          <div class="card"><div class="card-label">Más económico</div><div class="card-value" style="font-size:1rem">${minCosto.Estado}</div><div class="card-sub">$${minCosto.Costo_Total.toLocaleString()} MXN</div></div>
+        `;
+
+        const calidos  = estados.filter(e => e.Temperatura >= 28);
+        const humidos  = estados.filter(e => e.Humedad >= 70);
+        const economicos = [...estados].sort((a,b)=>a.Costo_Total-b.Costo_Total).slice(0,5);
+        const caros    = [...estados].sort((a,b)=>b.Costo_Total-a.Costo_Total).slice(0,5);
+        const cercanos = estados.filter(e => e.Tiempo_Traslado <= 5);
+
+        document.querySelector('#tbl-calidos tbody').innerHTML = calidos.map(e =>
+          `<tr><td>${e.Estado}</td><td><span class="badge badge-red">${e.Temperatura}°C</span></td><td>${e.Humedad}%</td><td>$${e.Costo_Total.toLocaleString()}</td></tr>`).join('');
+
+        document.querySelector('#tbl-humidos tbody').innerHTML = humidos.map(e =>
+          `<tr><td>${e.Estado}</td><td><span class="badge badge-blue">${e.Humedad}%</span></td><td>${e.Temperatura}°C</td><td>${e.Dias_Promedio} días</td></tr>`).join('');
+
+        document.querySelector('#tbl-econ tbody').innerHTML = economicos.map((e,i) =>
+          `<tr><td><span class="badge badge-green">${i+1}</span></td><td>${e.Estado}</td><td>$${e.Costo_Alojamiento.toLocaleString()}</td><td>$${e.Costo_Transporte.toLocaleString()}</td><td><strong>$${e.Costo_Total.toLocaleString()}</strong></td></tr>`).join('');
+
+        document.querySelector('#tbl-caros tbody').innerHTML = caros.map((e,i) =>
+          `<tr><td><span class="badge badge-red">${i+1}</span></td><td>${e.Estado}</td><td>$${e.Costo_Alojamiento.toLocaleString()}</td><td>$${e.Costo_Transporte.toLocaleString()}</td><td><strong>$${e.Costo_Total.toLocaleString()}</strong></td></tr>`).join('');
+
+        document.querySelector('#tbl-cercanos tbody').innerHTML = cercanos.map(e =>
+          `<tr><td>${e.Estado}</td><td><span class="badge badge-amber">${e.Tiempo_Traslado}h</span></td><td>${e.Dias_Promedio} días</td><td>$${e.Costo_Total.toLocaleString()}</td></tr>`).join('');
+
+        document.getElementById('raw-result').textContent = resultText;
+
+      } catch(err) {
+        document.getElementById('raw-result').textContent = 'Error cargando datos: ' + err.message;
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
